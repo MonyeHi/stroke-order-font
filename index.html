@@ -101,10 +101,10 @@ function polyLength(pts){let L=0;for(let i=1;i<pts.length;i++)
 function clearPen(t){if(t.maskPath){t.maskPath.setAttribute('d','');
   t.maskPath.style.strokeDashoffset='100'}}
 function writingSpeed(){
-  // Constant pace: 80% of the original speed for every stroke,
+  // Constant pace: 90% of the original speed for every stroke,
   // regardless of queue length or stroke count. Characters with
   // more strokes simply take longer overall.
-  return 0.8;
+  return 0.9;
 }
 function beginStroke(t){
   if(!tokens.includes(t)||t.state!=='writing')return;
@@ -112,7 +112,7 @@ function beginStroke(t){
   const pts=MEDIANS[t.ch][t.stroke-1];
   const len=polyLength(pts);
   const speed=writingSpeed();
-  // Constant pen velocity ~1.9 glyph-units/ms at 1x (x0.8 here):
+  // Constant pen velocity ~1.9 glyph-units/ms at 1x (x0.9 here):
   // each stroke's duration is proportional to its own length only,
   // with a small floor so very short strokes still read.
   const dur=Math.max(140,len/1.9)/speed;
