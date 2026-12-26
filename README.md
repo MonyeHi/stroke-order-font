@@ -1,8 +1,13 @@
 # StrokeOrder 笔顺字体
 
-A Chinese font that writes itself, stroke by stroke.
+字，一笔一笔来 — a Chinese font that writes itself, stroke by stroke.
 
-![StrokeOrder writing 中国人学习永](demo.gif)
+![StrokeOrder writing 春风又绿江南岸](demo.gif)
+
+Made to help you learn Chinese writing: see the correct stroke order
+for any character, follow each stroke as it appears, and practise
+writing along. Also handy for teaching, classroom demos, and
+Chinese-learning apps.
 
 Unwritten strokes wait as a light ghost. The current stroke appears in
 red, in its original outline. Finished strokes turn black. Characters

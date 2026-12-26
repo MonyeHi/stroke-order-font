@@ -101,9 +101,10 @@ function polyLength(pts){let L=0;for(let i=1;i<pts.length;i++)
 function clearPen(t){if(t.maskPath){t.maskPath.setAttribute('d','');
   t.maskPath.style.strokeDashoffset='100'}}
 function backlogSpeed(){
-  // typing faster than the pen: hurry up, but keep writing sequentially
+  // default writing speed is 80% of the original pace; typing faster
+  // than the pen hurries it up, but writing stays sequential
   const waiting=tokens.filter(t=>t.state==='waiting').length;
-  return Math.min(4,1+waiting*0.7);
+  return 0.8*Math.min(4,1+waiting*0.7);
 }
 function beginStroke(t){
   if(!tokens.includes(t)||t.state!=='writing')return;
