@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>StrokeOrder 笔顺输入框 — Chinese stroke-order font demo</title>
+<title>字，一笔一笔来</title>
 <link rel="stylesheet" href="stroke-order.css">
 <style>
 *{box-sizing:border-box}
@@ -32,16 +32,18 @@ body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:#f2f2f4;
 .tok svg.masklayer text{font-family:'StrokeOrder';dominant-baseline:alphabetic}
 .tok svg.masklayer{position:absolute;left:0;top:.25em;width:1em;height:1em;
  pointer-events:none;overflow:visible}
+.title{font-size:22px;font-weight:600;margin:8px 2px 16px;letter-spacing:.02em}
 .hint{color:#8a8a92;font-size:13px;margin:10px 2px 0;line-height:1.6}
 </style></head><body>
 <div class="wrap">
+ <h1 class="title">字，一笔一笔来</h1>
  <div class="field" id="field">
   <div id="mirror" aria-hidden="true"><div id="mirrorInner"></div></div>
-  <textarea id="inp" rows="1" maxlength="200" placeholder="输入汉字试试"
+  <textarea id="inp" rows="1" maxlength="200" placeholder="写点什么"
    autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-   enterkeyhint="done">中国人学习永鱻</textarea>
+   enterkeyhint="done">春风又绿江南岸</textarea>
  </div>
- <p class="hint">普通输入框，逐笔书写发生在框内：多字按顺序一个一个写，正在写的笔画以原字笔触显形（红色），未写的字虚化等待，写完变黑。收录全量 9574 字，表外字直接显示。</p>
+ <p class="hint">未写的笔画先虚着，正在写的这一笔是红的，写完变黑。</p>
 </div>
 <script src="assets/medians.js"></script>
 <script>
