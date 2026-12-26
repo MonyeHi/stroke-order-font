@@ -100,20 +100,22 @@ function polyLength(pts){let L=0;for(let i=1;i<pts.length;i++)
   L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return L}
 function clearPen(t){if(t.maskPath){t.maskPath.setAttribute('d','');
   t.maskPath.style.strokeDashoffset='100'}}
-function backlogSpeed(){
-  // default writing speed is 80% of the original pace; typing faster
-  // than the pen hurries it up, but writing stays sequential
-  const waiting=tokens.filter(t=>t.state==='waiting').length;
-  return 0.8*Math.min(4,1+waiting*0.7);
+function writingSpeed(){
+  // Constant pace: 80% of the original speed for every stroke,
+  // regardless of queue length or stroke count. Characters with
+  // more strokes simply take longer overall.
+  return 0.8;
 }
 function beginStroke(t){
   if(!tokens.includes(t)||t.state!=='writing')return;
   setFrame(t);
   const pts=MEDIANS[t.ch][t.stroke-1];
   const len=polyLength(pts);
-  const speed=backlogSpeed();
-  // pen speed ~1.9 glyph-units/ms at 1x, clamped so short strokes still read
-  const dur=Math.min(820,Math.max(170,len/1.9))/speed;
+  const speed=writingSpeed();
+  // Constant pen velocity ~1.9 glyph-units/ms at 1x (x0.8 here):
+  // each stroke's duration is proportional to its own length only,
+  // with a small floor so very short strokes still read.
+  const dur=Math.max(140,len/1.9)/speed;
   t.maskPath.setAttribute('d',medianPath(pts));
   t.maskPath.style.strokeDashoffset='100';
   let start=null;
@@ -128,7 +130,7 @@ function beginStroke(t){
       t.state='done';clearPen(t);setFrame(t);pumpQueue();return;
     }
     clearPen(t);setFrame(t);
-    t.timer=setTimeout(()=>beginStroke(t),65/backlogSpeed());  // pen lift
+    t.timer=setTimeout(()=>beginStroke(t),65/writingSpeed());  // pen lift
   };
   t.raf=requestAnimationFrame(frame);
 }
@@ -144,7 +146,7 @@ function pumpQueue(){
   const t=tokens.find(t=>t.state==='waiting');
   if(!t)return;
   t.state='writing';t.stroke=1;clearPen(t);setFrame(t);
-  t.timer=setTimeout(()=>beginStroke(t),90/backlogSpeed());
+  t.timer=setTimeout(()=>beginStroke(t),90/writingSpeed());
 }
 function cancelToken(t){
   if(t.raf){cancelAnimationFrame(t.raf);t.raf=null}
