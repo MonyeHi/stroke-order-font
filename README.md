@@ -1,92 +1,53 @@
-# StrokeOrder — Chinese stroke-order font 笔顺字体
+# StrokeOrder 笔顺字体
 
-A font that writes Chinese characters stroke by stroke. Unwritten strokes
-show as a light ghost, the stroke being written appears in red in its
-original outline, finished strokes turn black. Characters write one at a
-time, in input order.
+A Chinese font that writes itself, stroke by stroke.
 
-**Live demo: https://monyehi.github.io/stroke-order-font/** — a plain
-input box; type Chinese and watch it write itself.
+![StrokeOrder writing 中国人学习永](demo.gif)
 
-![proof](proof.png)
+Unwritten strokes wait as a light ghost. The current stroke appears in
+red, in its original outline. Finished strokes turn black. Characters
+write one at a time, in order — like watching someone write.
 
-- **9,574 characters** (all of hanzi-writer-data), 112,617 strokes, max 33 strokes （鱻）
-- Kaiti-style outlines (Arphic PL KaitiM GB / UKai heritage)
-- Stroke frames are real glyphs: GSUB `cv01`–`cv33` = frame at stroke *n*
-  (current stroke red), `cv41`–`cv73` = base frame (written black, rest
-  ghost), `cv99` = fully ghosted, no feature = complete character.
-  Colour via COLR v0 + CPAL; without COLR support it degrades to black
-  stroke-by-stroke reveal.
+**Try it: https://monyehi.github.io/stroke-order-font/**
+Type Chinese in the box and watch it write.
 
-## Why 11 font files?
+- **9,574 characters** — the full hanzi-writer-data set, up to 33 strokes
+- Kaiti-style outlines
+- Works in the browser, no install needed
 
-A normal font has one glyph per character and installs as one file. This
-font has a frame glyph per stroke per character — about 460,000 glyphs —
-and OpenType caps a font at 65,535 glyphs. So it is split into 11
-segments. On the web that costs the user nothing (see below); for system
-install there is a single `.ttc` bundle.
+## Use it on your website
 
-## Install guide
-
-### Web (recommended — users download nothing)
-
-Copy `stroke-order.css` and the `fonts/` folder to your site, then:
+Copy `stroke-order.css` and the `fonts/` folder to your site:
 
 ```html
 <link rel="stylesheet" href="stroke-order.css">
 <style>
   .writing { font-family: 'StrokeOrder', sans-serif; }
-  /* show a character up to stroke 3, current stroke red: */
-  .s3 { font-feature-settings: "cv03" 1; }
-  /* fully ghosted (0 strokes): */
-  .ghost { font-feature-settings: "cv99" 1; }
+  .s3    { font-feature-settings: "cv03" 1; }  /* up to stroke 3, current stroke red */
+  .ghost { font-feature-settings: "cv99" 1; }  /* not started yet */
 </style>
 <p class="writing"><span class="s3">学</span> <span class="ghost">永</span></p>
 ```
 
-The CSS declares all 11 segments under one family name, each with a
-`unicode-range`. The browser picks the right segment per character and
-downloads **only the segments your text uses** — everyday text mostly
-needs segment 1 (~760 KB); the full set is 8.3 MB and is never fetched
-whole unless the text really spans it. Segments are ordered by character
-frequency, so segment 1 covers the most common characters.
+That's it. The font ships as 11 segment files under one family name;
+the browser downloads only the segments your text actually uses —
+everyday text needs just the first one (~760 KB).
 
-To animate like the demo (current stroke revealed progressively along its
-median, original outline shape), see `index.html` — it overlays the red
-frame glyph under an SVG mask swept along the stroke median
-(`assets/medians.js`), over the ghost base frame, both in one SVG
-coordinate system so they cannot drift apart.
+Want the writing animation from the demo? See `index.html` in this repo.
 
-### macOS / Windows system install
+## Install on Mac / Windows
 
-Download **one file**: [`dist/StrokeOrderSans.ttc`](dist/StrokeOrderSans.ttc)
-(46 MB, a TrueType Collection bundling all 11 segments).
+Download one file: [`dist/StrokeOrderSans.ttc`](dist/StrokeOrderSans.ttc)
 
-- **macOS**: double-click the `.ttc`, then **Install Font** in Font Book.
-- **Windows**: right-click → **Install** (or drag into Settings → Fonts).
+- **macOS** — double-click it, then **Install Font** in Font Book.
+- **Windows** — right-click → **Install**.
 
-Notes, honestly: system font fallback across the 11 same-family faces
-depends on the app (CoreText/DirectWrite usually pick the face containing
-the glyph, but not every app cascades). Stroke frames need an app that
-lets you set OpenType features (`cv03` etc.) and COLR colour — most
-design tools qualify, plain text editors generally show the complete
-character. The web route above is the supported experience; the `.ttc`
-is provided for experimentation.
+Note: stroke-by-stroke frames need an app that supports OpenType
+features and colour fonts. In a plain text editor you'll see the
+complete character. The web version above is the full experience.
 
-## Data and licence
+## Credits & licence
 
-Stroke outlines, stroke order and medians: **Make Me a Hanzi /
-hanzi-writer-data 2.0.1**, used under the **Arphic Public License**
-(see [ARPHICPL.TXT](ARPHICPL.TXT)), derived from Arphic PL KaitiM GB /
-UKai. Character ordering by jieba-derived character frequency
-(approximate, not an official frequency table). Stroke order is the data
-source's; it has not been checked character-by-character against
-GF 0023-2020.
-
-## Build
-
-`build_all.py` builds the 11 segments, `verify_all.py` checks shaping
-(HarfBuzz: sampled characters × frames, 0 errors), `make_demos_all.py`
-regenerates the self-contained demo. The Pages demo (`index.html` +
-`stroke-order.css` + `fonts/` + `assets/medians.js`) is the external-file
-version of that demo: ~140 KB HTML, fonts fetched per segment on demand.
+Stroke outlines, order and medians come from
+[Make Me a Hanzi / hanzi-writer-data](https://github.com/chanind/hanzi-writer-data),
+used under the [Arphic Public License](ARPHICPL.TXT).
