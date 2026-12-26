@@ -2,7 +2,7 @@
 """Regenerate demo.gif exactly as the web demo (index.html) writes:
 春风又绿江南岸, one character at a time, unwritten strokes ghosted,
 current stroke red in its original outline revealed by a mask swept
-along the median (mask width 160 glyph units), finished strokes black.
+along the median (red layer on top of ghost base), finished strokes black.
 
 Timing mirrors index.html at 90% constant pen velocity:
   stroke duration = max(140, median_length / 1.9) / 0.9   ms
@@ -20,7 +20,7 @@ import re
 from pathlib import Path
 
 from fontTools.ttLib import TTCollection
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 ROOT = Path(__file__).resolve().parent
 PHRASE = "春风又绿江南岸"
@@ -38,7 +38,7 @@ SS = 3  # supersampling
 CELL = 96.0
 X0 = (W - CELL * len(PHRASE)) / 2
 Y0 = 40.0
-MASK_W = 160 / 1024 * CELL  # web mask stroke-width, in px
+MASK_W = 340 / 1024 * CELL  # wide enough to cover full stroke thickness
 
 
 def load_medians():
@@ -172,13 +172,13 @@ def render(state, outlines, medians):
                 draw_stroke(d, polys, idx, BLACK if j < k else GHOST)
             if u is None:  # pen lift: mask cleared, base frame only
                 continue
-            # Top s-frame (prev black, current red, future ghost) clipped
-            # by the median mask, exactly as the demo's SVG mask does.
-            top = Image.new("RGB", img.size, BOX_FILL)
+            # Animation layer ON TOP of the ghost base: ONLY the current
+            # stroke in red, transparent elsewhere, clipped by the median
+            # mask. Future ghost / written black live only in the base, so
+            # nothing paints over the red stroke and cuts it in half.
+            top = Image.new("RGBA", img.size, (0, 0, 0, 0))
             td = ImageDraw.Draw(top)
-            for j, polys in enumerate(strokes):
-                color = BLACK if j < k else RED if j == k else GHOST
-                draw_stroke(td, polys, idx, color)
+            draw_stroke(td, strokes[k], idx, RED + (255,))
             mask = Image.new("L", img.size, 0)
             md = ImageDraw.Draw(mask)
             pts = [to_px(p, idx) for p in partial_polyline(medians[ch][k], u)]
@@ -186,9 +186,10 @@ def render(state, outlines, medians):
                 pts = pts * 2
             md.line(pts, fill=255, width=round(MASK_W * SS), joint="curve")
             r = MASK_W * SS / 2
-            for p in (pts[0], pts[-1]):  # round linecaps
-                md.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], fill=255)
-            img.paste(top, (0, 0), mask)
+            p = pts[0]  # round cap at start only; butt front at pen tip
+            md.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], fill=255)
+            top.putalpha(ImageChops.darker(top.getchannel("A"), mask))
+            img.paste(top, (0, 0), top)
     return img.resize((W, H), Image.LANCZOS)
 
 
